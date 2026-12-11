@@ -1,0 +1,47 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mineops-mysql
+    environment:
+      MYSQL_DATABASE: mineops_erp
+      MYSQL_USER: mineops_user
+      MYSQL_PASSWORD: mineops_dev_password
+      MYSQL_ROOT_PASSWORD: mineops_root_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - mineops_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: mineops-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SERVER_PORT: 8098
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mineops_erp?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: mineops_user
+      SPRING_DATASOURCE_PASSWORD: mineops_dev_password
+      JWT_SECRET: ${JWT_SECRET:-MineOpsEnterpriseSecretKey2026ForHS512SigningMustBeAtLeast64CharactersLong!}
+    ports:
+      - "8098:8098"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: mineops-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5186:80"
+
+volumes:
+  mineops_mysql_data:

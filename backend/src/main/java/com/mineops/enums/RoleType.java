@@ -1,0 +1,13 @@
+package com.mineops.enums;
+
+public enum RoleType {
+    SUPER_ADMIN,
+    MINE_MANAGER,
+    PRODUCTION_MANAGER,
+    EQUIPMENT_MANAGER,
+    INVENTORY_MANAGER,
+    HR_MANAGER,
+    SAFETY_OFFICER,
+    FINANCE_MANAGER,
+    SITE_STAFF
+}
